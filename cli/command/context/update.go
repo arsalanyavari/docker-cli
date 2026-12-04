@@ -16,6 +16,10 @@ import (
 type updateOptions struct {
 	description string
 	endpoint    map[string]string
+
+	// descriptionChanged is true if the description was explicitly set,
+	// which allows clearing the description by passing an empty value.
+	descriptionChanged bool
 }
 
 func longUpdateDescription() string {
@@ -38,6 +42,7 @@ func newUpdateCommand(dockerCLI command.Cli) *cobra.Command {
 		Short: "Update a context",
 		Args:  cli.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			opts.descriptionChanged = cmd.Flags().Changed("description")
 			return runUpdate(dockerCLI, args[0], opts)
 		},
 		Long:                  longUpdateDescription(),
@@ -64,7 +69,7 @@ func runUpdate(dockerCLI command.Cli, name string, opts updateOptions) error {
 	if err != nil {
 		return err
 	}
-	if opts.description != "" {
+	if opts.descriptionChanged {
 		dockerContext.Description = opts.description
 	}
 
